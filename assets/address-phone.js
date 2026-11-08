@@ -5,8 +5,6 @@
   const isRu = (document.documentElement.lang || '').toLowerCase().startsWith('ru');
   const t = (uk, ru) => (isRu ? ru : uk);
 
-  const storageKey = 'dieselCraftSelectedAddress';
-
   const attributionKey = 'dieselCraftAttribution';
   const attributionTtlMs = 90 * 24 * 60 * 60 * 1000;
   const attributionParams = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -50,114 +48,9 @@
     });
     return result;
   };
-  const phones = {
-    address1: {
-      tel: '+380933838363',
-      label: '+380 93 383 83 63',
-    },
-    address2: {
-      tel: '+380933838373',
-      label: '+380 93 383 83 73',
-    },
-  };
-
-  const addresses = {
-    address1: {
-      title: 'Приміська, 1',
-      subtitle: 'Сервіс DIESEL-CRAFT біля Горбатого мосту',
-      mapUrl: 'https://www.google.com/maps/dir/?api=1&destination=46.45079359464247%2C30.704746292629284',
-    },
-    address2: {
-      title: 'Академіка Заболотного, 47',
-      subtitle: 'Сервіс DIESEL-CRAFT у селищі Котовського',
-      mapUrl: 'https://www.google.com/maps/dir/?api=1&destination=46.5709032%2C30.8187497',
-    },
-  };
-
-  const getAddressId = (href) => {
-    if (!href) return '';
-    try {
-      const hash = new URL(href, window.location.href).hash.replace('#', '');
-      return phones[hash] ? hash : '';
-    } catch {
-      const match = href.match(/#(address[12])$/);
-      return match ? match[1] : '';
-    }
-  };
-
-  const readSavedAddress = () => {
-    try {
-      const saved = window.localStorage.getItem(storageKey);
-      return phones[saved] ? saved : '';
-    } catch {
-      return '';
-    }
-  };
-
-  const saveAddress = (addressId) => {
-    try {
-      window.localStorage.setItem(storageKey, addressId);
-    } catch {
-      // Ignore storage restrictions on local file previews.
-    }
-  };
-
-  const phonePattern = /\+?\s*380[\d\s()\u2011-]{7,}/;
-
-  const replacePhoneText = (element, label) => {
-    element.childNodes.forEach((node) => {
-      if (node.nodeType === 3) {
-        if (phonePattern.test(node.textContent)) {
-          node.textContent = node.textContent.replace(phonePattern, label);
-        }
-      } else if (node.nodeType === 1) {
-        replacePhoneText(node, label);
-      }
-    });
-  };
-
-  const syncPhoneLink = (link, phone) => {
-    if (link.hasAttribute('data-phone-fixed')) return;
-    link.setAttribute('href', `tel:${phone.tel}`);
-    replacePhoneText(link, phone.label);
-    if (link.classList.contains('dc-mobile-action-call')) {
-      const label = link.querySelector('small');
-      if (label) label.textContent = phone.label;
-    }
-  };
-
-  const syncAddressTargets = (addressId) => {
-    const address = addresses[addressId];
-    if (!address) return;
-    document.querySelectorAll('[data-address-label]').forEach((node) => {
-      node.textContent = address.title;
-    });
-    document.querySelectorAll('[data-address-map]').forEach((node) => {
-      node.setAttribute('href', address.mapUrl);
-    });
-  };
-
-  const syncAddressOptions = (addressId) => {
-    document.querySelectorAll('.address-option').forEach((option) => {
-      const optionAddressId = getAddressId(option.getAttribute('href'));
-      if (!optionAddressId) return;
-      const selected = optionAddressId === addressId;
-      option.classList.toggle('selected', selected);
-      option.setAttribute('aria-selected', String(selected));
-      const dot = option.querySelector('.dot');
-      if (dot) {
-        dot.style.cssText = selected
-          ? 'background:#C1121F;box-shadow:0 0 6px rgba(193,18,31,0.6);'
-          : 'background:#4b5563;box-shadow:none;';
-      }
-    });
-  };
-
-  const closeAddressDropdowns = () => {
-    document.querySelectorAll('.address-dropdown.open').forEach((dropdown) => {
-      dropdown.classList.remove('open');
-      dropdown.querySelector('.address-btn')?.setAttribute('aria-expanded', 'false');
-    });
+  const phone = {
+    tel: '+380933838363',
+    label: '+380 93 383 83 63',
   };
 
   const getLeadClickData = (link) => {
@@ -213,17 +106,17 @@
     try {
       window.dataLayer = window.dataLayer || [];
       const attribution = window.dieselCraftGetAttribution();
-      const ctaLocation = link.closest('.dcui-call')
-        ? 'call_chooser'
-        : link.closest('.dc-mobile-actions')
+      const ctaLocation = link.closest('.dc-mobile-actions')
         ? 'mobile_sticky'
         : link.closest('#main-header')
           ? 'header'
           : link.closest('.hero-section, .page-hero')
             ? 'hero'
-            : link.closest('.callcta-section, .services-cta, .engine-cta')
-              ? 'section_cta'
-              : 'content';
+            : link.closest('.utp-section')
+              ? 'utp'
+              : link.closest('.callcta-section, .services-cta, .engine-cta')
+                ? 'section_cta'
+                : 'content';
       const deviceType = window.matchMedia('(max-width: 767px)').matches
         ? 'mobile'
         : window.matchMedia('(max-width: 1024px)').matches
@@ -263,13 +156,10 @@
     if (clickData) pushLeadClickEvent(link, clickData);
   };
 
-  const setAddress = (addressId, persist = true) => {
-    const selectedAddress = phones[addressId] ? addressId : 'address1';
-    const phone = phones[selectedAddress];
-    document.querySelectorAll('a[href^="tel:"]').forEach((link) => syncPhoneLink(link, phone));
-    syncAddressTargets(selectedAddress);
-    syncAddressOptions(selectedAddress);
-    if (persist) saveAddress(selectedAddress);
+  const syncPhoneLinks = () => {
+    document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+      link.setAttribute('href', `tel:${phone.tel}`);
+    });
   };
 
   const initEngineMenuCollapse = () => {
@@ -350,9 +240,9 @@
     bar.setAttribute('aria-label', t('Швидкі дії DIESEL-CRAFT', 'Быстрые действия DIESEL-CRAFT'));
     bar.innerHTML = `
       <div class="dc-mobile-actions-shell">
-        <a href="tel:${phones.address1.tel}" class="dc-mobile-action-call" data-phone-fixed data-call-chooser aria-label="${t('Подзвонити — оберіть філіал', 'Позвонить — выберите филиал')}">
+        <a href="tel:${phone.tel}" class="dc-mobile-action-call" data-phone-fixed aria-label="${t('Подзвонити в DIESEL-CRAFT', 'Позвонить в DIESEL-CRAFT')} ${phone.label}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.09 2.19 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14v2.92z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>${t('Зателефонувати', 'Позвонить')}</strong><small>${t('2 філіали · 2 номери', '2 филиала · 2 номера')}</small></span>
+          <span><strong>${t('Зателефонувати', 'Позвонить')}</strong><small>${phone.label}</small></span>
         </a>
         <button type="button" class="dc-mobile-action-message" data-open-lead aria-label="${t('Залишити онлайн-заявку', 'Оставить онлайн-заявку')}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 01-11.78 7.05L4 20l1.45-4.12A8 8 0 1120 11.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -383,44 +273,9 @@
   const init = () => {
     initPartnersNavLink();
     initMobileFloatingActions();
-    const hashAddress = getAddressId(window.location.hash);
-    setAddress(hashAddress || readSavedAddress() || 'address1', false);
+    syncPhoneLinks();
     initEngineMenuCollapse();
-
-    document.querySelectorAll('.address-dropdown').forEach((dropdown) => {
-      const button = dropdown.querySelector('.address-btn');
-      button?.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const willOpen = !dropdown.classList.contains('open');
-        closeAddressDropdowns();
-        dropdown.classList.toggle('open', willOpen);
-        button.setAttribute('aria-expanded', String(willOpen));
-      });
-
-      dropdown.querySelector('.address-menu')?.addEventListener('click', (event) => {
-        event.stopPropagation();
-      });
-    });
-
-    document.addEventListener('click', closeAddressDropdowns);
     document.addEventListener('click', trackLeadClick, { capture: true, passive: true });
-
-    document.querySelectorAll('.address-option').forEach((option) => {
-      option.addEventListener('click', (event) => {
-        const addressId = getAddressId(option.getAttribute('href'));
-        if (addressId) {
-          event.preventDefault();
-          setAddress(addressId);
-          closeAddressDropdowns();
-          document.getElementById(addressId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }, { capture: true });
-    });
-
-    window.addEventListener('hashchange', () => {
-      const addressId = getAddressId(window.location.hash);
-      if (addressId) setAddress(addressId);
-    });
   };
 
   if (document.readyState === 'loading') {

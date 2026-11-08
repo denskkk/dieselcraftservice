@@ -4666,3 +4666,18 @@ body.blog-page .faq-card p {
     min-height: 220px !important;
   }
 }
+
+/* -- Mobile call bar: the primary action uses the same yellow as other call buttons ---- */
+@media (max-width: 1179px) {
+  .dc-mobile-action-call {
+    background: linear-gradient(135deg, #ffe16a 0%, #ffd21f 48%, #f4b400 100%) !important;
+    color: #101827 !important;
+    box-shadow: 0 8px 22px rgba(244, 180, 0, 0.3) !important;
+  }
+
+  .dc-mobile-action-call small {
+    opacity: 0.8 !important;
+    font-size: 0.7rem !important;
+    letter-spacing: 0.02em !important;
+  }
+}
