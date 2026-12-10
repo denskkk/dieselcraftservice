@@ -606,3 +606,27 @@
 }
 
 .contacts-map-grid { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* ── Two addresses side by side (info on top, map below) ────────────────── */
+.service-locations-grid:not(.is-single) .service-location-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  min-height: 0 !important;
+}
+.service-locations-grid:not(.is-single) .service-location-info { flex: 1 1 auto; }
+.service-locations-grid:not(.is-single) .service-location-card h3 {
+  max-width: none !important;
+  font-size: clamp(1.5rem, 1.8vw, 2rem) !important;
+}
+.service-locations-grid:not(.is-single) .service-location-meta { margin: 0 0 22px !important; }
+.service-locations-grid:not(.is-single) .service-location-actions { margin-top: auto; }
+.service-locations-grid:not(.is-single) .service-location-map {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  min-height: 260px !important;
+  aspect-ratio: 16 / 10 !important;
+}
+@media (max-width: 900px) {
+  .service-locations-grid:not(.is-single) { grid-template-columns: minmax(0, 1fr) !important; }
+}

@@ -48,10 +48,15 @@
     });
     return result;
   };
-  const phone = {
-    tel: '+380933838363',
-    label: '+380 93 383 83 63',
-  };
+  // Both service points. Every phone link on the site must keep pointing at its own number.
+  const branches = [
+    { id: 'primiska', tel: '+380933838363', label: '+380 93 383 83 63', local: '093 383 83 63', name: t('Приміська', 'Приміська'), full: t('Приміська, 1', 'Приміська, 1') },
+    { id: 'liski', tel: '+380933838373', label: '+380 93 383 83 73', local: '093 383 83 73', name: t('Ліски', 'Лески'), full: t('с. Ліски', 'с. Лески') },
+  ];
+  const phone = branches[0]; // default for generic "call us" links
+  const normalizeTel = (value) => String(value || '').replace(/^tel:/i, '').replace(/[\s()-]/g, '');
+  const branchByTel = (value) => branches.find((branch) => branch.tel === normalizeTel(value));
+  const branchByMapHref = (href) => (/%D0%97%D0%B0%D0%B1%D0%BE%D0%BB%D0%BE%D1%82%D0%BD|Заболотн/i.test(href || '') ? 'liski' : 'primiska');
 
   const getLeadClickData = (link) => {
     const rawHref = link.getAttribute('href') || '';
@@ -64,6 +69,7 @@
         event: 'click_phone',
         contact_channel: 'phone',
         contact_value: href.replace(/^tel:/i, ''),
+        branch: (branchByTel(href) || phone).id,
       };
     }
 
@@ -93,6 +99,7 @@
         return {
           event: 'click_map',
           contact_channel: 'map',
+          branch: branchByMapHref(href),
         };
       }
     } catch {
@@ -158,6 +165,9 @@
 
   const syncPhoneLinks = () => {
     document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+      // Links that already point at one of the branch numbers stay as they are;
+      // only legacy / malformed numbers are normalised to the main line.
+      if (branchByTel(link.getAttribute('href'))) return;
       link.setAttribute('href', `tel:${phone.tel}`);
     });
   };
@@ -240,10 +250,10 @@
     bar.setAttribute('aria-label', t('Швидкі дії DIESEL-CRAFT', 'Быстрые действия DIESEL-CRAFT'));
     bar.innerHTML = `
       <div class="dc-mobile-actions-shell">
-        <a href="tel:${phone.tel}" class="dc-mobile-action-call" data-phone-fixed aria-label="${t('Подзвонити в DIESEL-CRAFT', 'Позвонить в DIESEL-CRAFT')} ${phone.label}">
+        ${branches.map((branch) => `<a href="tel:${branch.tel}" class="dc-mobile-action-call" data-phone-fixed data-branch="${branch.id}" aria-label="${t('Подзвонити в DIESEL-CRAFT', 'Позвонить в DIESEL-CRAFT')}: ${branch.full}, ${branch.label}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.09 2.19 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14v2.92z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><strong>${t('Зателефонувати', 'Позвонить')}</strong><small>${phone.label}</small></span>
-        </a>
+          <span><strong>${branch.name}</strong><small>${branch.local}</small></span>
+        </a>`).join('')}
         <button type="button" class="dc-mobile-action-message" data-open-lead aria-label="${t('Залишити онлайн-заявку', 'Оставить онлайн-заявку')}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 01-11.78 7.05L4 20l1.45-4.12A8 8 0 1120 11.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
           <span><strong>${t('Заявка', 'Заявка')}</strong><small>${t('Передзвонимо', 'Перезвоним')}</small></span>

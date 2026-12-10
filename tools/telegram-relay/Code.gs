@@ -51,12 +51,15 @@ function buildMessage_(d, phone) {
   const client = [
     '📞 <b>Телефон:</b> ' + esc_(phone),
     d.name ? "👤 <b>Ім'я:</b> " + esc_(d.name) : '',
+    d.branch ? '📍 <b>Філіал:</b> ' + esc_(d.branch) : '',
     d.service ? '🔧 <b>Послуга:</b> ' + esc_(d.service) : '',
     d.car ? '🚗 <b>Авто:</b> ' + esc_(d.car) : '',
     d.message ? '💬 <b>Проблема:</b> ' + esc_(d.message) : '',
   ];
   const meta = [
-    '📄 <b>Форма:</b> ' + esc_(d.source || '—'),
+    // `source_raw` is the form name without the branch suffix (the site appends the branch to `source`
+    // so that older relay versions still show it); the branch has its own line above.
+    '📄 <b>Форма:</b> ' + esc_(d.source_raw || d.source || '—'),
     d.page_url ? '🔗 ' + esc_(d.page_url) : '',
     '🗣 <b>Мова сайту:</b> ' + lang,
     utm ? '📊 <b>Джерело:</b> ' + esc_(utm) : '',

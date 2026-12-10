@@ -148,3 +148,5 @@
 @media (max-width: 340px) {
   #main-header:has(.dcx-lang) .mobile-actions .phone-link { display: none !important; }
 }
+/* Branch selector sits alone in its row: let it use the full width */
+.dcx-form-row:has(> div:only-child) { grid-template-columns: 1fr; }

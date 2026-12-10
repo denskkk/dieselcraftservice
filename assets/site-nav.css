@@ -810,3 +810,46 @@ body.engine-page {
 .callcta-phones { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 3vw, 48px); margin: 0 0 40px; }
 .callcta-phones .callcta-phone { margin: 0 !important; font-size: clamp(1.9rem, 4.6vw, 3.8rem) !important; line-height: 1 !important; text-align: center; }
 .callcta-phones .callcta-phone small { display: block; margin-bottom: 8px; font: 800 0.74rem/1.2 'Manrope', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #5b6b7d; }
+/* ── Two service points (Приміська, 1 + с. Ліски) ───────────────────────── */
+#main-header.dc-site-header .dcx-branch-phones { gap: 16px; }
+#main-header.dc-site-header .dcx-bp + .dcx-bp { padding-left: 16px; border-left: 1px solid rgba(16, 24, 39, 0.14); }
+.dc-site-mobile-addresses + .dc-site-mobile-label { margin-top: 20px; }
+.dc-site-mobile-phones { display: grid; gap: 10px; }
+.dc-site-mobile-phones .address-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  color: var(--dc-nav-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+/* Small branch label next to a phone number inside contact blocks */
+.dc-branch-tag { display: inline-block; margin-left: 6px; font-size: 0.74em; font-weight: 700; letter-spacing: 0.04em; opacity: 0.6; white-space: nowrap; }
+/* Two phone numbers are the header's call-to-action: the generic call button would not fit next to them. */
+@media (min-width: 1180px) {
+  #main-header.dc-site-header:has(.dcx-branch-phones) .desktop-actions > .cta-button,
+  #main-header.dc-site-header:has(.dcx-branch-phones) .desktop-actions > .red-divider:not(.desktop-extra) { display: none !important; }
+}
+@media (min-width: 1180px) and (max-width: 1365px) {
+  #main-header.dc-site-header .dcx-branch-phones { gap: 10px; }
+  #main-header.dc-site-header .dcx-bp + .dcx-bp { padding-left: 10px; }
+  #main-header.dc-site-header .dcx-bp-num { font-size: 0.9rem; }
+  #main-header.dc-site-header .dcx-bp-label { font-size: 0.56rem; letter-spacing: 0.06em; }
+  #main-header.dc-site-header .desktop-actions { gap: 10px; }
+  #main-header.dc-site-header .desktop-nav { gap: 12px; }
+}
+/* Laptops 1180-1279px: menu + two phone numbers do not fit in one row, so the burger header is used (same as <1180px). */
+@media (min-width: 1180px) and (max-width: 1279px) {
+  #main-header.dc-site-header:has(.dcx-branch-phones) { height: 76px; }
+  #main-header.dc-site-header.scrolled:has(.dcx-branch-phones) { height: 68px; }
+  #main-header.dc-site-header:has(.dcx-branch-phones) .desktop-nav,
+  #main-header.dc-site-header:has(.dcx-branch-phones) .desktop-actions { display: none !important; }
+  #main-header.dc-site-header:has(.dcx-branch-phones) .mobile-actions { display: flex !important; }
+  body:has(.dcx-branch-phones) #mobile-menu.dc-site-mobile-menu {
+    inset: 76px 0 0 !important;
+    min-height: 0 !important;
+    height: calc(100dvh - 76px);
+    padding: 22px clamp(16px, 5vw, 28px) calc(96px + env(safe-area-inset-bottom));
+  }
+}

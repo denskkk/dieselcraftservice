@@ -4681,3 +4681,27 @@ body.blog-page .faq-card p {
     letter-spacing: 0.02em !important;
   }
 }
+
+/* -- 46. Two service points: mobile bar with one call button per branch ---- */
+@media (max-width: 1024px) {
+  .dc-mobile-actions-shell {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.9fr) !important;
+    gap: 5px !important;
+  }
+  .dc-mobile-action-call,
+  .dc-mobile-action-message { padding: 9px 8px !important; gap: 6px !important; }
+  .dc-mobile-action-call svg { width: 18px !important; height: 18px !important; flex: 0 0 18px !important; }
+  .dc-mobile-action-call strong { font-size: 0.78rem !important; }
+  .dc-mobile-action-call small { font-size: 0.64rem !important; letter-spacing: 0 !important; }
+}
+@media (max-width: 400px) {
+  /* Narrow phones: keep branch name + number readable, the icon gives way. */
+  .dc-mobile-action-call svg { display: none !important; }
+  .dc-mobile-action-call,
+  .dc-mobile-action-message { justify-content: center !important; text-align: center !important; padding: 8px 4px !important; }
+  .dc-mobile-action-call span,
+  .dc-mobile-action-message span { text-align: center !important; }
+}
+@media (max-width: 440px) {
+  .dc-mobile-action-message small { display: none !important; }
+}

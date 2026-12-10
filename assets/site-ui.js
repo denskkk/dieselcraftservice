@@ -18,6 +18,10 @@
   const track = (event, extra = {}) => window.dataLayer.push({ event, page_path: window.location.pathname, ...extra });
   const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const PHONE = { tel: '+380933838363', label: '+380 93 383 83 63' };
+  const BRANCHES = [
+    { id: 'primiska', tel: '+380933838363', label: '+380 93 383 83 63', short: t('Приміська, 1', 'Приміська, 1'), full: t('Приміська, 1 (Горбатий міст), Одеса', 'Приміська, 1 (Горбатый мост), Одесса') },
+    { id: 'liski', tel: '+380933838373', label: '+380 93 383 83 73', short: t('с. Ліски', 'с. Лески'), full: t('с. Ліски, вул. Академіка Заболотного, 47', 'с. Лески, ул. Академика Заболотного, 47') },
+  ];
 
   const cssReady = new Promise((resolve) => {
     if (doc.querySelector('link[data-dcui-css]')) { resolve(); return; }
@@ -159,6 +163,7 @@
         <div class="dcui-body">
           <form class="dcui-form" action="https://wa.me/380933838363" method="GET" data-lead-form data-lead-source="${t('Вікно заявки', 'Окно заявки')} — ${pageName.replace(/"/g, '')}" novalidate>
             <div class="dcui-field dcui-phone-field"><label for="dcui-phone">${t('Ваш телефон', 'Ваш телефон')}</label><input type="tel" id="dcui-phone" name="phone" placeholder="+380 __ ___ __ __" autocomplete="tel" inputmode="tel" required></div>
+            <div class="dcui-field"><label for="dcui-branch">${t('Філіал', 'Филиал')}</label><select id="dcui-branch" name="branch" required><option value="">${t('Оберіть філіал', 'Выберите филиал')}</option>${BRANCHES.map((b) => `<option value="${b.id}">${b.full}</option>`).join('')}</select></div>
             <div class="dcui-row">
               <div class="dcui-field"><label for="dcui-name">${t("Ім'я", 'Имя')} <span>${t("(необов'язково)", '(необязательно)')}</span></label><input type="text" id="dcui-name" name="name" autocomplete="given-name"></div>
               <div class="dcui-field"><label for="dcui-service">${t('Послуга', 'Услуга')}</label><select id="dcui-service" name="service">${options}</select></div>
@@ -168,7 +173,7 @@
             <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><input type="text" name="company_website" tabindex="-1" autocomplete="off" data-lead-trap></div>
             <button type="submit" class="dcui-btn dcui-btn-primary dcui-submit">${t('Надіслати заявку', 'Отправить заявку')}</button>
             <p class="dcui-note">${t('Надсилаючи форму, ви погоджуєтесь з', 'Отправляя форму, вы соглашаетесь с')} <a href="${new URL('privacy.html', siteRoot).href}">${t('політикою конфіденційності', 'политикой конфиденциальности')}</a>.</p>
-            <div class="dcui-alt">${t('Або зателефонуйте:', 'Или позвоните:')} <span><a href="tel:${PHONE.tel}" data-phone-fixed>${PHONE.label}</a></span></div>
+            <div class="dcui-alt">${t('Або зателефонуйте:', 'Или позвоните:')} ${BRANCHES.map((b) => `<span><a href="tel:${b.tel}" data-phone-fixed data-branch="${b.id}">${b.label}</a> <small>${b.short}</small></span>`).join(' · ')}</div>
           </form>
         </div>
         <div class="dcui-success" role="status">
@@ -217,6 +222,10 @@
       modal.classList.remove('is-success');
       modal.querySelector('[data-form-status]')?.remove();
       lastFocus = trigger || doc.activeElement;
+      // A button/link can preselect the branch: data-branch="primiska" | "liski".
+      const branchSelect = modal.querySelector('#dcui-branch');
+      const wantedBranch = trigger?.dataset?.branch;
+      if (branchSelect && wantedBranch && BRANCHES.some((b) => b.id === wantedBranch)) branchSelect.value = wantedBranch;
       modal.hidden = false;
       doc.documentElement.classList.add('dcui-lock');
       void modal.offsetWidth;

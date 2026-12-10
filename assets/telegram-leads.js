@@ -10,6 +10,10 @@
   // The bot token lives only inside the relay; never put it into this public file.
   const telegramRelayEndpoint = 'https://script.google.com/macros/s/AKfycbwJw_TzkvRRBCvZjZj5xL8WObeCYvlDkzcfBT6YE__ngJbVzZsHo3lq55C5MbTj9i_H/exec';
   const defaultWhatsAppPhone = '380933838363';
+  // Service points: the lead form's "branch" select uses these ids.
+  const branchPhones = { primiska: '380933838363', liski: '380933838373' };
+  const branchNames = { primiska: 'Приміська, 1', liski: t('с. Ліски', 'с. Лески') };
+  const branchWord = t('Філіал', 'Филиал');
 
   const getVerifiedEndpoint = () => (
     window.DIESEL_CRAFT_LEAD_API_ENDPOINT
@@ -55,7 +59,8 @@
   const showFormFallback = (form) => {
     const status = showFormStatus(form, t('Не вдалося надіслати заявку. ', 'Не удалось отправить заявку. '), true);
     const callLink = document.createElement('a');
-    callLink.href = `tel:+${defaultWhatsAppPhone}`;
+    const chosenBranch = form.querySelector('[name="branch"]')?.value;
+    callLink.href = `tel:+${branchPhones[chosenBranch] || defaultWhatsAppPhone}`;
     callLink.textContent = t('Зателефонуйте нам', 'Позвоните нам');
     callLink.style.color = 'inherit';
     callLink.style.textDecoration = 'underline';
@@ -76,6 +81,9 @@
     const formData = new FormData(form);
     const serviceSelect = form.querySelector('[name="service"]');
     const service = serviceSelect?.value ? serviceSelect.selectedOptions[0].textContent.trim() : '';
+    const branchSelect = form.querySelector('[name="branch"]');
+    const branchId = branchSelect?.value || '';
+    const branch = branchId ? branchSelect.selectedOptions[0].textContent.trim() : '';
     const attribution = typeof window.dieselCraftGetAttribution === 'function' ? window.dieselCraftGetAttribution() : {};
 
     return {
@@ -85,6 +93,8 @@
       name: String(formData.get('name') || '').trim(),
       phone: String(formData.get('phone') || '').trim(),
       service,
+      branch,
+      branch_id: branchId,
       car: String(formData.get('car') || '').trim(),
       message: String(formData.get('message') || '').trim(),
       submitted_at: new Date().toISOString(),
@@ -117,6 +127,7 @@
     const base = {
       lead_source: payload.source,
       lead_service: payload.service || 'not_selected',
+      lead_branch: payload.branch_id || 'not_selected',
       lead_channel: channel,
       landing_page: window.location.pathname,
       device_type: window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
@@ -131,11 +142,22 @@
     }
   };
 
+  // What goes over the wire. `source` is extended with the branch so that relays that do not know the
+  // `branch` field yet still show it to the manager; `source_raw` keeps the original value.
+  const toWire = (payload) => {
+    if (!payload.branch_id) return payload;
+    return {
+      ...payload,
+      source_raw: payload.source,
+      source: `${payload.source} · ${branchWord}: ${branchNames[payload.branch_id] || payload.branch}`,
+    };
+  };
+
   const sendBackupLead = (payload) => {
     const endpoint = getBackupEndpoint();
     if (!endpoint) return;
 
-    const body = JSON.stringify(payload);
+    const body = JSON.stringify(toWire(payload));
     try {
       if (navigator.sendBeacon?.(endpoint, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
       fetch(endpoint, {
@@ -154,7 +176,7 @@
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(toWire(payload)),
     });
     if (!response.ok) throw new Error(`Lead endpoint returned ${response.status}`);
     const result = await response.json().catch(() => null);
@@ -172,6 +194,7 @@
       `Сторінка: ${payload.source}`,
       `Ім\'я: ${payload.name || 'не вказано'}`,
       `Телефон: ${payload.phone}`,
+      payload.branch ? `Філіал: ${payload.branch}` : '',
       payload.service ? `Послуга: ${payload.service}` : '',
       payload.car ? `Авто: ${payload.car}` : '',
       payload.message ? `Проблема: ${payload.message}` : '',
@@ -222,6 +245,15 @@
       phoneField?.reportValidity();
       pushLeadEvent('lead_form_validation_error', payload, 'form');
       showFormStatus(form, t('Вкажіть коректний номер телефону для звʼязку.', 'Укажите корректный номер телефона для связи.'), true);
+      return;
+    }
+
+    const branchField = form.querySelector('[name="branch"]');
+    if (branchField && !payload.branch_id) {
+      branchField.focus();
+      branchField.reportValidity?.();
+      pushLeadEvent('lead_form_validation_error', payload, 'form');
+      showFormStatus(form, t('Оберіть філіал, до якого звертаєтесь.', 'Выберите филиал, в который обращаетесь.'), true);
       return;
     }
 
